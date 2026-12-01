@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"time"
 
@@ -24,6 +25,22 @@ func maxKeyInMap(s map[int]int, ignoreKeys map[int]bool) int {
 	return maxKey
 }
 
+func minKeyInMap(s map[int]int, ignoreKeys map[int]bool) int {
+	minValue := math.MaxInt
+	minKey := -1
+	for i, n := range s {
+		ignore, _ := ignoreKeys[i]
+		if ignore {
+			continue
+		}
+		if n < minValue {
+			minValue = n
+			minKey = i
+		}
+	}
+	return minKey
+}
+
 func part1(input string) int {
 	nums := aoc.Ints(input)
 	buckets := make(map[int]int, len(nums))
@@ -42,7 +59,20 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	return 0
+	nums := aoc.Ints(input)
+	buckets := make(map[int]int, len(nums))
+	for _, n := range nums {
+		buckets[n] += 1
+	}
+	res := 1
+	ignored := make(map[int]bool)
+	for i := 0; i < 3; i++ {
+		biggest := minKeyInMap(buckets, ignored)
+		res *= biggest
+		ignored[biggest] = true
+		fmt.Println(biggest)
+	}
+	return res
 }
 
 func main() {
