@@ -9,70 +9,65 @@ import (
 	"github.com/Ishirui/aoc-2026/internal/aoc"
 )
 
-func maxKeyInMap(s map[int]int, ignoreKeys map[int]bool) int {
-	maxValue := 0
-	maxKey := -1
+func extremeKeyInMap(s map[int]uint, ignoreKeys map[int]bool, min bool) int {
+	var extremeValue uint = 0
+	if min {
+		extremeValue = math.MaxInt
+	}
+	extremeKey := -1
 	for i, n := range s {
 		ignore, _ := ignoreKeys[i]
 		if ignore {
 			continue
 		}
-		if n > maxValue {
-			maxValue = n
-			maxKey = i
+		if (min && n < extremeValue) || (!min && n > extremeValue) {
+			extremeValue = n
+			extremeKey = i
 		}
 	}
-	return maxKey
+	return extremeKey
 }
 
-func minKeyInMap(s map[int]int, ignoreKeys map[int]bool) int {
-	minValue := math.MaxInt
-	minKey := -1
-	for i, n := range s {
-		ignore, _ := ignoreKeys[i]
-		if ignore {
-			continue
-		}
-		if n < minValue {
-			minValue = n
-			minKey = i
-		}
+func getFrequencies(nums []int) map[int]uint {
+	buckets := make(map[int]uint, len(nums))
+	for _, n := range nums {
+		buckets[n] += 1
 	}
-	return minKey
+	return buckets
+}
+
+func getNExtreme(freqs map[int]uint, n uint, min bool) []int {
+	ignored := make(map[int]bool, n)
+	res := make([]int, n)
+
+	for i := range n {
+		extreme := extremeKeyInMap(freqs, ignored, min)
+		res[i] = extreme
+		ignored[extreme] = true
+	}
+	return res
+}
+
+func arrayProduct(arr []int) int {
+	res := 1
+	for _, n := range arr {
+		res *= n
+	}
+	return res
 }
 
 func part1(input string) int {
 	nums := aoc.Ints(input)
-	buckets := make(map[int]int, len(nums))
-	for _, n := range nums {
-		buckets[n] += 1
-	}
-	res := 1
-	ignored := make(map[int]bool)
-	for i := 0; i < 3; i++ {
-		biggest := maxKeyInMap(buckets, ignored)
-		res *= biggest
-		ignored[biggest] = true
-		fmt.Println(biggest)
-	}
-	return res
+	freqs := getFrequencies(nums)
+	extremes := getNExtreme(freqs, 3, false)
+	return arrayProduct(extremes)
 }
 
 func part2(input string) int {
 	nums := aoc.Ints(input)
-	buckets := make(map[int]int, len(nums))
-	for _, n := range nums {
-		buckets[n] += 1
-	}
-	res := 1
-	ignored := make(map[int]bool)
-	for i := 0; i < 3; i++ {
-		biggest := minKeyInMap(buckets, ignored)
-		res *= biggest
-		ignored[biggest] = true
-		fmt.Println(biggest)
-	}
-	return res
+	freqs := getFrequencies(nums)
+	extremes := getNExtreme(freqs, 3, true)
+	return arrayProduct(extremes)
 }
 
 func main() {
