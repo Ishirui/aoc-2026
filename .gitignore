@@ -1,0 +1,5 @@
+# Puzzle inputs are personal, see https://adventofcode.com/about
+**/input.txt
+
+# Build artifacts
+/bin/
