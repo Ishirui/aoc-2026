@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/Ishirui/aoc-2026/internal/aoc"
@@ -67,12 +66,22 @@ func part2(input string) int {
 	for _, n := range input {
 		colors[n] += 1
 	}
-	var sb strings.Builder
+	var res uint = 0
+	var travelled uint = 0
+	var length uint = uint(len(input))
 	for _, color := range "rvbgyo" {
 		colorCount := colors[color]
-		sb.WriteString(strings.Repeat(string(color), int(colorCount)))
+		res += 6 * colorCount
+		// Remove one for each color we go over: this accounts for the "loss" we get every time we switch color
+		res -= 1
+		travelled += colorCount
+		// Need to early stop when we've hit the total length: if the input does not have all the colors we would wrongly remove more than needed
+		if travelled >= length {
+			break
+		}
 	}
-	return part1(sb.String())
+	res += 1
+	return int(res)
 }
 
 func main() {
