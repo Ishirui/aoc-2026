@@ -101,7 +101,8 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	return 0
+	full_input := strings.ReplaceAll(input, "\n", "")
+	return getMinInstructions(full_input)
 }
 
 func main() {
