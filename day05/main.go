@@ -73,6 +73,16 @@ func noop(input int) int {
 	return input
 }
 
+func capTo4Digits(f func(int) int) func(int) int {
+	return func(input int) int {
+		res := f(input)
+		if res > 9999 {
+			return input
+		}
+		return res
+	}
+}
+
 func parseOperations(input string) ([]func(int) int, []string) {
 	opcodes := strings.Split(input, " ")
 	res := make([]func(int) int, len(opcodes)+1)
@@ -146,8 +156,30 @@ func part1(input string) int {
 	return res
 }
 
+func exploreInput(input int, seen_values map[int]bool, operations []func(int) int) {
+	seen_values[input] = true
+	for _, op := range operations {
+		res := op(input)
+		if seen_values[res] {
+			continue
+		}
+		exploreInput(res, seen_values, operations)
+	}
+}
+
 func part2(input string) int {
-	return 0
+	operations, _ := parseOperations(input)
+	for i, op := range operations {
+		operations[i] = capTo4Digits(op)
+	}
+	seen_values := make(map[int]bool)
+	exploreInput(0, seen_values, operations)
+	res := 0
+	for key, _ := range seen_values {
+		fmt.Println(key)
+		res += key
+	}
+	return res
 }
 
 func main() {

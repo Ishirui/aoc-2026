@@ -70,7 +70,7 @@ func TestPart2(t *testing.T) {
 		input string
 		want  int
 	}{
-		{"example", example, 0},
+		{"example", "[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
