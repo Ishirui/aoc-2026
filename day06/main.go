@@ -58,8 +58,7 @@ func interpretInstructions(input string) map[int][]int {
 	return res
 }
 
-// We use map[int]bool as the value type for easy O(1) contains checking - basically Go's equivalent of a set datatype
-func buildConnectionMap(input map[int][]int) map[int]map[int]bool {
+func buildConnectionMap(input map[int][]int) map[int][]int {
 	// Get the maximum light: we assume there are no gaps in the numbering
 	max_light := -1
 	for light, _ := range input {
@@ -79,18 +78,25 @@ func buildConnectionMap(input map[int][]int) map[int]map[int]bool {
 			res[value][key] = true
 		}
 	}
-	return res
-}
 
-func buildRing0(connectionMap map[int]map[int]bool, seen map[int]bool) []int {
-	res := make([]int, 0, len(connectionMap))
-	for light, connections := range connectionMap {
-		count := 0
-		for _, is_connected := range connections {
+	// Convert the values back to arrays
+	newRes := make(map[int][]int, len(res))
+	for key, values_map := range res {
+		values := make([]int, 0, len(values_map))
+		for light, is_connected := range values_map {
 			if is_connected {
-				count++
+				values = append(values, light)
 			}
 		}
+		newRes[key] = values
+	}
+	return newRes
+}
+
+func buildRing0(connectionMap map[int][]int, seen map[int]bool) []int {
+	res := make([]int, 0, len(connectionMap))
+	for light, connections := range connectionMap {
+		count := len(connections)
 		if count < 4 {
 			seen[light] = true
 			res = append(res, light)
@@ -99,12 +105,12 @@ func buildRing0(connectionMap map[int]map[int]bool, seen map[int]bool) []int {
 	return res
 }
 
-func buildNextRing(connectionMap map[int]map[int]bool, seen map[int]bool, currentRing []int) []int {
+func buildNextRing(connectionMap map[int][]int, seen map[int]bool, currentRing []int) []int {
 	res := make([]int, 0, len(currentRing)) // We know the next ring has to be smaller than the current one
 	for _, light := range currentRing {
 		connections := connectionMap[light]
-		for connected_light, is_connected := range connections {
-			if !is_connected || seen[connected_light] {
+		for _, connected_light := range connections {
+			if seen[connected_light] {
 				continue
 			}
 			seen[connected_light] = true
@@ -119,9 +125,6 @@ func part1(input string) int {
 	seen := make(map[int]bool, len(connectionMap))
 	ring := buildRing0(connectionMap, seen)
 	for true {
-		if len(ring) == 0 {
-			return -1
-		}
 		if len(ring) == 1 {
 			break
 		}
